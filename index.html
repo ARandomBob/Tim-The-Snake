@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Good Morning, Bella Rose!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700&family=Caveat:wght@600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --display:'Baloo 2', system-ui, sans-serif;
+    --hand:'Caveat', cursive;
+    --body:'Nunito', system-ui, sans-serif;
+    --wall:#f0d4ba;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;overflow:hidden;}
+  body{background:var(--wall);font-family:var(--body);}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0;}
+
+  .stage{position:fixed;inset:0;overflow:hidden;background:var(--wall);}
+  svg.scene{position:absolute;inset:0;width:100%;height:100%;display:block;}
+
+  /* ---------- animation plumbing for SVG groups ---------- */
+  .intro,.idle-bob,.idle-bob2,.idle-hop,.idle-yawn,.idle-breathe,.blink,.swaywrap,.gigglewrap{transform-box:fill-box;}
+  .intro{transform-origin:50% 100%;animation:popIn .7s cubic-bezier(.2,.85,.3,1.25) both;}
+  .idle-bob{transform-origin:50% 50%;animation:bob 3.4s ease-in-out infinite;}
+  .idle-bob2{transform-origin:50% 50%;animation:bob 4.2s ease-in-out infinite;}
+  .idle-breathe{transform-origin:50% 80%;animation:breathe 4.6s ease-in-out infinite;}
+  .idle-hop{transform-origin:50% 100%;animation:hop 2.6s ease-in-out infinite;}
+  .idle-yawn{transform-origin:50% 100%;animation:yawnStretch 5.2s ease-in-out infinite;}
+  .swaywrap{transform-origin:50% 0%;animation:swayBanner 4.8s ease-in-out infinite;}
+  .blink{transform-origin:50% 50%;animation:blink 5.5s ease-in-out infinite;}
+  .gigglewrap{transform-origin:50% 100%;}
+  .gigglewrap.giggle{animation:giggle .6s ease-in-out;}
+
+  .zzz{transform-box:fill-box;opacity:0;}
+  .z1{animation:floatZ 3.6s ease-in-out infinite;}
+  .z2{animation:floatZ 3.6s ease-in-out .9s infinite;}
+  .z3{animation:floatZ 3.6s ease-in-out 1.8s infinite;}
+
+  .mote{transform-box:fill-box;opacity:0;animation:mote 7s ease-in-out infinite;}
+  .glow{animation:glowPulse 5s ease-in-out infinite;}
+  .steam{transform-box:fill-box;opacity:0;animation:steam 4.2s ease-in-out infinite;}
+
+  @keyframes popIn{0%{transform:scale(0);opacity:0}60%{transform:scale(1.12);opacity:1}100%{transform:scale(1);opacity:1}}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+  @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+  @keyframes hop{0%,100%{transform:translateY(0) scaleY(1)}28%{transform:translateY(2px) scaleY(.93)}52%{transform:translateY(-20px) scaleY(1.05)}74%{transform:translateY(0) scaleY(.97)}}
+  @keyframes yawnStretch{0%,72%,100%{transform:translateY(0) scaleY(1)}84%{transform:translateY(-7px) scaleY(1.07)}}
+  @keyframes swayBanner{0%,100%{transform:rotate(-1.3deg)}50%{transform:rotate(1.3deg)}}
+  @keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+  @keyframes floatZ{0%{transform:translate(0,0) scale(.6);opacity:0}18%{opacity:.95}100%{transform:translate(26px,-78px) scale(1.15);opacity:0}}
+  @keyframes mote{0%{transform:translate(0,0);opacity:0}20%{opacity:.75}80%{opacity:.45}100%{transform:translate(-16px,-46px);opacity:0}}
+  @keyframes glowPulse{0%,100%{opacity:.5}50%{opacity:.82}}
+  @keyframes steam{0%{transform:translateY(0) scaleX(1);opacity:0}30%{opacity:.5}100%{transform:translateY(-30px) scaleX(1.4);opacity:0}}
+  @keyframes giggle{0%{transform:rotate(0)}22%{transform:rotate(-7deg)}48%{transform:rotate(6deg)}72%{transform:rotate(-3deg)}100%{transform:rotate(0)}}
+
+  /* ---------- UI overlay ---------- */
+  .ui{position:absolute;inset:0;pointer-events:none;}
+  .fs-btn{position:absolute;top:14px;left:16px;z-index:5;pointer-events:auto;font-size:20px;line-height:1;
+    background:rgba(255,250,240,.72);border:2px solid #f1dab9;color:#9a6b4d;border-radius:12px;padding:8px 11px;cursor:pointer;}
+  .fs-btn:hover{background:#fff8ec;}
+
+  .joke-wrap{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:0 16px 3vh;pointer-events:none;}
+  .joke-card{pointer-events:auto;position:relative;width:min(94vw,660px);background:#fff8ec;border:3px solid #f1dab9;
+    border-radius:28px;padding:22px 24px 18px;box-shadow:0 18px 42px rgba(120,80,50,.28);cursor:pointer;}
+  .joke-tail{position:absolute;top:-15px;left:50%;width:28px;height:28px;background:#fff8ec;
+    border-left:3px solid #f1dab9;border-top:3px solid #f1dab9;border-radius:7px;transform:translateX(-50%) rotate(45deg);}
+  .joke-head{font-family:var(--display);font-weight:600;font-size:clamp(16px,2.4vw,22px);color:#b5654d;text-align:center;margin-bottom:8px;}
+  .joke-head .heart{filter:saturate(1.1);}
+  .joke-lines{display:flex;flex-direction:column;gap:9px;margin:4px 0 14px;max-height:34vh;overflow:auto;}
+  .ln{font-family:var(--body);font-weight:700;font-size:clamp(15px,2.1vw,20px);line-height:1.25;padding:9px 13px;border-radius:15px;max-width:88%;animation:lnIn .28s ease both;}
+  .ln .who{display:block;font-size:.7em;font-weight:800;letter-spacing:.4px;opacity:.65;margin-bottom:1px;}
+  .ln-k,.ln-p{align-self:flex-start;background:#ffeef1;color:#7a4b46;border:2px solid #f6cdd2;}
+  .ln-y{align-self:flex-end;text-align:right;background:#e8f3ee;color:#3f6b5c;border:2px solid #c7e3d6;}
+  .ln-p{font-family:var(--display);font-weight:700;font-size:clamp(18px,2.9vw,27px);background:#fff3d6;border-color:#f3d79a;color:#bf5f43;}
+  @keyframes lnIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+  .joke-btn{pointer-events:auto;display:block;width:100%;margin-top:2px;font-family:var(--display);font-weight:700;
+    font-size:clamp(17px,2.6vw,23px);color:#fff;background:linear-gradient(180deg,#f6a36a,#ef8a73);border:none;border-radius:999px;
+    padding:15px 18px;cursor:pointer;box-shadow:0 8px 0 #d9744f,0 13px 18px rgba(200,110,60,.3);transition:transform .08s,box-shadow .08s,filter .15s;}
+  .joke-btn:hover{filter:brightness(1.05);}
+  .joke-btn:active{transform:translateY(5px);box-shadow:0 3px 0 #d9744f,0 6px 10px rgba(200,110,60,.3);}
+  .joke-btn:focus-visible{outline:4px solid #ffd9a0;outline-offset:3px;}
+  .joke-btn.again{background:linear-gradient(180deg,#8ecf9c,#5fae86);box-shadow:0 8px 0 #3f8d68,0 13px 18px rgba(60,140,90,.3);}
+  .joke-btn.again:active{box-shadow:0 3px 0 #3f8d68,0 6px 10px rgba(60,140,90,.3);}
+  .joke-hint{text-align:center;font-family:var(--hand);font-size:clamp(15px,2.2vw,20px);color:#ad8f74;margin-top:9px;}
+
+  /* ---------- top-right date + weather dashboard ---------- */
+  .dash{position:absolute;top:16px;right:18px;z-index:5;pointer-events:auto;width:clamp(208px,17vw,250px);
+    background:#fff8ec;border:3px solid #f1dab9;border-radius:24px;padding:14px 18px 12px;
+    box-shadow:0 14px 34px rgba(120,80,50,.24);}
+  .dash-weekday{font-family:var(--hand);font-weight:700;font-size:clamp(26px,3vw,34px);color:#b5654d;line-height:1;}
+  .dash-date{font-family:var(--display);font-weight:600;font-size:clamp(15px,1.7vw,19px);color:#8a6a52;margin-top:1px;}
+  .dash-rule{height:2px;background:repeating-linear-gradient(90deg,#f0d9b8 0 7px,transparent 7px 13px);margin:11px 0 10px;}
+  .dash-wx{display:flex;align-items:center;gap:11px;}
+  .dash-icon{width:clamp(42px,4vw,54px);height:clamp(42px,4vw,54px);flex:0 0 auto;}
+  .dash-icon svg{width:100%;height:100%;display:block;}
+  .dash-temp{font-family:var(--display);font-weight:700;font-size:clamp(28px,3.4vw,40px);color:#c2654d;line-height:1;}
+  .dash-cond{font-family:var(--body);font-weight:700;font-size:clamp(13px,1.4vw,15px);color:#7a5e48;margin-top:2px;}
+  .dash-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:9px;
+    font-family:var(--body);font-weight:700;font-size:clamp(12px,1.3vw,14px);color:#9a7c62;}
+  .dash-hl b{color:#7a5e48;}
+  .dash-loc{font-family:var(--body);font-weight:700;font-size:clamp(10px,1.1vw,12px);color:#b39a80;
+    letter-spacing:.4px;text-transform:uppercase;text-align:right;margin-top:7px;}
+
+  @media (prefers-reduced-motion: reduce){
+    .intro,.idle-bob,.idle-bob2,.idle-hop,.idle-yawn,.idle-breathe,.blink,.swaywrap,.zzz,.mote,.glow,.steam{animation:none !important;opacity:1 !important;}
+  }
+</style>
+</head>
+<body>
+<h1 class="sr-only">Good morning, Bella Rose!</h1>
+<div class="stage">
+  <svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-label="A cozy living room of palm-sized stuffed animals waking up under a Good Morning Corrine banner">
+    <defs>
+      <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#f6ddc6"/><stop offset="1" stop-color="#ecc6a3"/>
+      </linearGradient>
+      <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#d6ac82"/><stop offset="1" stop-color="#c4986c"/>
+      </linearGradient>
+      <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#cfe7f1"/><stop offset="0.55" stop-color="#ffe6b8"/><stop offset="1" stop-color="#ffbe85"/>
+      </linearGradient>
+      <radialGradient id="sunGlow" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stop-color="#fff4d2"/><stop offset="0.45" stop-color="#ffe09a" stop-opacity="0.9"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="beamGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff1c9" stop-opacity="0.55"/><stop offset="1" stop-color="#fff1c9" stop-opacity="0"/>
+      </linearGradient>
+      <radialGradient id="lampGlow" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stop-color="#ffe9b0"/><stop offset="1" stop-color="#ffe9b0" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="couchGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#dca18b"/><stop offset="1" stop-color="#c98a73"/>
+      </linearGradient>
+      <radialGradient id="vign" cx="0.5" cy="0.42" r="0.75">
+        <stop offset="0.6" stop-color="#000000" stop-opacity="0"/><stop offset="1" stop-color="#5a3010" stop-opacity="0.16"/>
+      </radialGradient>
+      <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+        <feGaussianBlur stdDeviation="7"/>
+      </filter>
+      <filter id="palShadow" x="-50%" y="-50%" width="200%" height="200%">
+        <feDropShadow dx="0" dy="9" stdDeviation="9" flood-color="#6b4630" flood-opacity="0.2"/>
+      </filter>
+      <path id="bannerArc" d="M666,404 Q800,440 934,404" fill="none"/>
+    </defs>
+
+    <!-- ===== ROOM ===== -->
+    <rect x="0" y="0" width="1600" height="660" fill="url(#wallGrad)"/>
+    <!-- wallpaper dots -->
+    <g fill="#e6bd95" opacity="0.5">
+      <g>
+        <circle cx="120" cy="120" r="5"/><circle cx="320" cy="120" r="5"/><circle cx="520" cy="120" r="5"/><circle cx="720" cy="120" r="5"/><circle cx="920" cy="120" r="5"/><circle cx="1120" cy="120" r="5"/><circle cx="1320" cy="120" r="5"/><circle cx="1520" cy="120" r="5"/>
+        <circle cx="220" cy="240" r="5"/><circle cx="420" cy="240" r="5"/><circle cx="620" cy="240" r="5"/><circle cx="820" cy="240" r="5"/><circle cx="1020" cy="240" r="5"/><circle cx="1220" cy="240" r="5"/><circle cx="1420" cy="240" r="5"/>
+        <circle cx="120" cy="360" r="5"/><circle cx="320" cy="360" r="5"/><circle cx="520" cy="360" r="5"/><circle cx="1320" cy="360" r="5"/><circle cx="1520" cy="360" r="5"/>
+        <circle cx="1220" cy="480" r="5"/><circle cx="1420" cy="480" r="5"/><circle cx="120" cy="480" r="5"/><circle cx="320" cy="480" r="5"/>
+      </g>
+    </g>
+    <!-- floor -->
+    <rect x="0" y="640" width="1600" height="260" fill="url(#floorGrad)"/>
+    <rect x="0" y="640" width="1600" height="14" fill="#fff4e6"/>
+    <g stroke="#b78a5f" stroke-width="3" opacity="0.55">
+      <line x1="180" y1="654" x2="120" y2="900"/><line x1="520" y1="654" x2="500" y2="900"/><line x1="900" y1="654" x2="940" y2="900"/><line x1="1280" y1="654" x2="1360" y2="900"/>
+    </g>
+
+    <!-- window with sunrise -->
+    <g>
+      <rect x="92" y="78" width="372" height="372" rx="20" fill="#fff7ec" stroke="#e9cda9" stroke-width="6"/>
+      <rect x="116" y="102" width="324" height="324" rx="10" fill="url(#skyGrad)"/>
+      <circle cx="278" cy="330" r="150" fill="url(#sunGlow)" class="glow"/>
+      <circle cx="278" cy="332" r="52" fill="#fff1c6"/>
+      <ellipse cx="180" cy="200" rx="40" ry="15" fill="#fff" opacity="0.6"/>
+      <ellipse cx="360" cy="170" rx="30" ry="12" fill="#fff" opacity="0.5"/>
+      <path d="M116,392 Q200,360 290,392 T440,392 L440,426 L116,426 Z" fill="#f4b27c" opacity="0.7"/>
+      <rect x="270" y="102" width="16" height="324" fill="#fff7ec"/>
+      <rect x="116" y="256" width="324" height="16" fill="#fff7ec"/>
+      <rect x="80" y="446" width="396" height="20" rx="8" fill="#f0d6b2"/>
+    </g>
+
+    <!-- light beams -->
+    <g style="mix-blend-mode:screen">
+      <polygon points="200,150 340,150 760,900 470,900" fill="url(#beamGrad)" opacity="0.85"/>
+      <polygon points="280,150 372,150 980,900 730,900" fill="url(#beamGrad)" opacity="0.6"/>
+    </g>
+    <!-- dust motes -->
+    <g fill="#fff3cf">
+      <circle class="mote" cx="430" cy="430" r="4" style="animation-delay:0s"/>
+      <circle class="mote" cx="520" cy="520" r="3" style="animation-delay:1.1s"/>
+      <circle class="mote" cx="600" cy="360" r="5" style="animation-delay:2.3s"/>
+      <circle class="mote" cx="500" cy="640" r="3.5" style="animation-delay:3.1s"/>
+      <circle class="mote" cx="680" cy="560" r="4" style="animation-delay:4s"/>
+      <circle class="mote" cx="440" cy="600" r="3" style="animation-delay:0.6s"/>
+      <circle class="mote" cx="700" cy="700" r="4.5" style="animation-delay:2.8s"/>
+      <circle class="mote" cx="380" cy="520" r="3" style="animation-delay:5s"/>
+    </g>
+
+    <!-- wall picture (right) -->
+    <g transform="translate(1300,150)">
+      <rect x="-58" y="-48" width="116" height="96" rx="8" fill="#fff7ec" stroke="#e2c49d" stroke-width="6"/>
+      <rect x="-44" y="-34" width="88" height="68" rx="4" fill="#fde7c4"/>
+      <circle cx="0" cy="2" r="20" fill="#f4b95e"/>
+      <g stroke="#f4b95e" stroke-width="4" stroke-linecap="round">
+        <line x1="0" y1="-30" x2="0" y2="-22"/><line x1="0" y1="22" x2="0" y2="30"/>
+        <line x1="-30" y1="2" x2="-22" y2="2"/><line x1="22" y1="2" x2="30" y2="2"/>
+        <line x1="-21" y1="-19" x2="-15" y2="-13"/><line x1="15" y1="-13" x2="21" y2="-19"/>
+        <line x1="-21" y1="23" x2="-15" y2="17"/><line x1="15" y1="17" x2="21" y2="23"/>
+      </g>
+    </g>
+
+    <!-- shelf (right) with a tiny star pal -->
+    <g transform="translate(1300,330)">
+      <rect x="-90" y="40" width="180" height="14" rx="6" fill="#c89a6a"/>
+      <rect x="-86" y="-8" width="22" height="50" rx="4" fill="#9bbf8f"/>
+      <rect x="-60" y="2" width="22" height="40" rx="4" fill="#e3a9a0"/>
+      <rect x="-34" y="-4" width="22" height="46" rx="4" fill="#7fb6ad"/>
+      <!-- tiny star pal -->
+      <g class="idle-bob2" transform="translate(48,18)">
+        <path d="M0,-26 L7,-8 L26,-8 L11,4 L17,23 L0,11 L-17,23 L-11,4 L-26,-8 L-7,-8 Z" fill="#ffd166" stroke="#eab94a" stroke-width="2"/>
+        <ellipse cx="-6" cy="2" rx="2.4" ry="3" fill="#5a4326"/><ellipse cx="6" cy="2" rx="2.4" ry="3" fill="#5a4326"/>
+        <path d="M-5,9 Q0,13 5,9" stroke="#5a4326" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <ellipse cx="-11" cy="7" rx="4" ry="2.6" fill="#f6a98a" opacity="0.6"/><ellipse cx="11" cy="7" rx="4" ry="2.6" fill="#f6a98a" opacity="0.6"/>
+      </g>
+    </g>
+
+    <!-- potted plant (left floor) -->
+    <g transform="translate(150,640)">
+      <g stroke="#7aa86f" stroke-width="0" fill="#8fbf86">
+        <path d="M0,-8 C-44,-30 -58,-96 -34,-150 C-18,-104 -8,-60 0,-8 Z"/>
+        <path d="M0,-8 C44,-30 58,-96 34,-150 C18,-104 8,-60 0,-8 Z" fill="#7eb072"/>
+        <path d="M0,-8 C-18,-40 -16,-118 0,-168 C16,-118 18,-40 0,-8 Z" fill="#96c98c"/>
+        <path d="M0,-8 C-30,-22 -78,-50 -86,-104 C-50,-78 -18,-40 0,-8 Z" fill="#84b879"/>
+        <path d="M0,-8 C30,-22 78,-50 86,-104 C50,-78 18,-40 0,-8 Z" fill="#84b879"/>
+      </g>
+      <path d="M-48,-10 L48,-10 L36,86 L-36,86 Z" fill="#c47a55"/>
+      <rect x="-54" y="-18" width="108" height="20" rx="8" fill="#d88a63"/>
+    </g>
+
+    <!-- ===== AREA RUG ===== -->
+    <ellipse cx="800" cy="726" rx="580" ry="118" fill="#e6c69e"/>
+    <ellipse cx="800" cy="726" rx="580" ry="118" fill="none" stroke="#d3a877" stroke-width="6"/>
+    <ellipse cx="800" cy="726" rx="512" ry="92" fill="none" stroke="#dcb88f" stroke-width="3" opacity="0.7"/>
+    <g fill="#d2a877" opacity="0.6"><circle cx="500" cy="726" r="6"/><circle cx="660" cy="752" r="6"/><circle cx="840" cy="752" r="6"/><circle cx="1020" cy="726" r="6"/><circle cx="800" cy="700" r="6"/><circle cx="360" cy="734" r="5"/></g>
+
+    <!-- ===== COUCH ===== -->
+
+    <g>
+      <!-- back -->
+      <rect x="494" y="398" width="612" height="200" rx="42" fill="#cd9078"/>
+      <!-- seat base -->
+      <rect x="470" y="560" width="660" height="190" rx="40" fill="url(#couchGrad)"/>
+      <!-- arms -->
+      <rect x="452" y="468" width="108" height="284" rx="40" fill="#d79c87"/>
+      <rect x="1040" y="468" width="108" height="284" rx="40" fill="#d79c87"/>
+      <!-- back cushions -->
+      <rect x="512" y="412" width="280" height="170" rx="32" fill="#e0b0a0"/>
+      <rect x="808" y="412" width="280" height="170" rx="32" fill="#e0b0a0"/>
+      <path d="M652,420 Q652,560 652,572" stroke="#c2806c" stroke-width="4" opacity="0.5" fill="none"/>
+      <path d="M948,420 Q948,560 948,572" stroke="#c2806c" stroke-width="4" opacity="0.5" fill="none"/>
+      <!-- seat cushion -->
+      <rect x="520" y="556" width="560" height="116" rx="30" fill="#e3b4a4"/>
+      <line x1="707" y1="566" x2="707" y2="662" stroke="#c98a73" stroke-width="4" opacity="0.6"/>
+      <line x1="893" y1="566" x2="893" y2="662" stroke="#c98a73" stroke-width="4" opacity="0.6"/>
+      <!-- knit blanket over right arm -->
+      <path d="M1006,520 Q1150,505 1150,560 L1150,712 Q1100,742 1040,724 L1006,640 Z" fill="#fbe9d0" stroke="#ecd3b0" stroke-width="3"/>
+      <g stroke="#ecd3b0" stroke-width="3" opacity="0.8" fill="none">
+        <path d="M1028,540 Q1090,535 1132,548"/><path d="M1024,576 Q1086,571 1140,584"/><path d="M1024,612 Q1086,607 1140,620"/><path d="M1030,648 Q1092,643 1140,656"/><path d="M1044,684 Q1096,681 1138,692"/>
+      </g>
+      <!-- accent pillow (left seat) -->
+      <g transform="translate(556,560) rotate(-12)">
+        <rect x="-56" y="-56" width="112" height="112" rx="22" fill="#7fb6ad"/>
+        <rect x="-56" y="-56" width="112" height="112" rx="22" fill="none" stroke="#5f9b91" stroke-width="3"/>
+        <g fill="#eafaf6" opacity="0.85"><circle cx="-22" cy="-22" r="6"/><circle cx="22" cy="-22" r="6"/><circle cx="0" cy="0" r="6"/><circle cx="-22" cy="22" r="6"/><circle cx="22" cy="22" r="6"/></g>
+      </g>
+    </g>
+
+    <!-- ===== BANNER ===== -->
+    <g transform="translate(0,0)">
+      <circle cx="652" cy="300" r="7" fill="#b07a68"/>
+      <circle cx="948" cy="300" r="7" fill="#b07a68"/>
+      <g class="swaywrap">
+        <line x1="652" y1="302" x2="668" y2="356" stroke="#caa07f" stroke-width="3"/>
+        <line x1="948" y1="302" x2="932" y2="356" stroke="#caa07f" stroke-width="3"/>
+        <path d="M666,356 Q800,396 934,356 L934,470 Q800,510 666,470 Z" fill="#fff5e2" stroke="#ecd0a6" stroke-width="3"/>
+        <path d="M666,356 Q800,396 934,356" fill="none" stroke="#f4dcae" stroke-width="2" opacity="0.8"/>
+        <g fill="#f3b8a0"><circle cx="690" cy="372" r="4"/><circle cx="910" cy="372" r="4"/></g>
+        <text font-family="'Baloo 2',sans-serif" font-weight="700" font-size="34" fill="#c2654d" letter-spacing="1.5">
+          <textPath href="#bannerArc" startOffset="50%" text-anchor="middle">GOOD MORNING</textPath>
+        </text>
+        <text x="800" y="458" text-anchor="middle" font-family="'Caveat',cursive" font-weight="700" font-size="40" fill="#6f9e8a">Bella&#160;Rose</text>
+      </g>
+    </g>
+
+    <!-- ===== PALS ===== -->
+
+    <!-- Tim the Snake (from Bella Rose's drawing!) - now the joke-teller -->
+    <ellipse cx="800" cy="700" rx="50" ry="14" fill="#6b4630" opacity="0.18" filter="url(#soft)"/>
+    <g id="tim" transform="translate(800,600) scale(1.1)" filter="url(#palShadow)">
+      <g class="intro" style="animation-delay:.2s">
+        <g class="gigglewrap">
+          <g class="idle-bob2">
+            <path d="M44,-106 C44,-114 56,-114 56,-106 C56,-114 68,-114 68,-106 C68,-98 56,-90 56,-90 C56,-90 44,-98 44,-106 Z" fill="#ef5d6c" stroke="#d23a4c" stroke-width="2"/>
+            <path d="M-4,94 C-58,72 -54,30 -2,14 C48,-2 54,-42 6,-62 C-22,-74 -20,-90 0,-96" fill="none" stroke="#1f3d1b" stroke-width="42" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M-4,94 C-58,72 -54,30 -2,14 C48,-2 54,-42 6,-62 C-22,-74 -20,-90 0,-96" fill="none" stroke="#45b53f" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M-4,90 C-50,70 -46,32 -2,16" fill="none" stroke="#74cf64" stroke-width="9" stroke-linecap="round" opacity="0.6"/>
+            <ellipse cx="2" cy="-98" rx="22" ry="18" fill="#45b53f" stroke="#1f3d1b" stroke-width="4"/>
+            <path d="M22,-98 L41,-98 M41,-98 L49,-103 M41,-98 L49,-93" fill="none" stroke="#e23b3b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="-3" cy="-103" r="3.2" fill="#172614"/><circle cx="9" cy="-103" r="3.2" fill="#172614"/>
+            <ellipse cx="-9" cy="-92" rx="6" ry="4" fill="#ff9d8e" opacity="0.5"/><ellipse cx="15" cy="-92" rx="6" ry="4" fill="#ff9d8e" opacity="0.5"/>
+            <path d="M-3,-89 Q4,-85 11,-89" stroke="#172614" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          </g>
+        </g>
+      </g>
+    </g>
+
+    <rect x="0" y="0" width="1600" height="900" fill="url(#vign)" pointer-events="none"/>
+  </svg>
+
+  <!-- ===== UI ===== -->
+  <div class="ui">
+    <button id="fsBtn" class="fs-btn" title="Fullscreen" aria-label="Toggle fullscreen">⛶</button>
+
+    <div class="dash" id="dash" role="group" aria-label="Date and weather">
+      <div class="dash-weekday" id="dashWeekday">—</div>
+      <div class="dash-date" id="dashDate">—</div>
+      <div class="dash-rule"></div>
+      <div class="dash-wx">
+        <div class="dash-icon" id="dashIcon"></div>
+        <div>
+          <div class="dash-temp" id="dashTemp">—°</div>
+          <div class="dash-cond" id="dashCond">Loading weather…</div>
+        </div>
+      </div>
+      <div class="dash-meta">
+        <span class="dash-hl"><b>H</b> <span id="dashHi">—°</span> &nbsp;·&nbsp; <b>L</b> <span id="dashLo">—°</span></span>
+        <span id="dashFeels">feels —°</span>
+      </div>
+      <div class="dash-loc">Richmond, VA · 23222</div>
+    </div>
+
+    <div class="joke-wrap">
+      <div class="joke-card" id="jokeCard" role="group" aria-label="Knock knock joke">
+        <div class="joke-tail"></div>
+        <div class="joke-head"><span class="heart">💚</span> Tim the Snake has a joke for you!</div>
+        <div class="joke-lines" id="jokeLines" aria-live="polite"></div>
+        <button class="joke-btn" id="jokeBtn">Knock, knock! 👉</button>
+        <div class="joke-hint" id="jokeHint">tap the button to keep going…</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== knock-knock jokes (kid friendly) ===== */
+/* line type: k = Axel, y = you, p = punchline */
+var JOKES = [
+  [["k","Knock, knock!"],["y","Who's there?"],["k","Cash."],["y","Cash who?"],["p","No thanks — but I'd love a cashew! 🥜"]],
+  [["k","Knock, knock!"],["y","Who's there?"],["k","Yah."],["y","Yah who?"],["p","Easy there — I prefer Google anyway! 🔎"]],
+  [["k","Knock, knock!"],["y","Who's there?"],["k","Theodore."],["y","Theodore who?"],["p","Theodore wasn't open, so I knocked! 🚪"]],
+  [["k","Knock, knock!"],["y","Who's there?"],["k","Dishes."],["y","Dishes who?"],["p","Dishes the police — open up! 👮"]],
+  [["k","Knock, knock!"],["y","Who's there?"],["k","Doris."],["y","Doris who?"],["p","Doris locked — that's why I'm knocking! 🔒"]],
+  [["k","Knock, knock!"],["y","Who's there?"],["k","Aida."],["y","Aida who?"],["p","Aida whole pizza and now my stomach hurts! 🍕"]],
+  [["k","Knock, knock!"],["y","Who's there?"],["k","Voodoo."],["y","Voodoo who?"],["p","Voodoo you think you are, asking all these questions? 😏"]],
+  [["k","Knock, knock!"],["y","Who's there?"],["k","Anita."],["y","Anita who?"],["p","Anita borrow a pencil — got one? ✏️"]],
+  [["k","Knock, knock!"],["y","Who's there?"],["k","Razor."],["y","Razor who?"],["p","Razor hands — this is a stick-up! 🙌"]],
+  [["k","Knock, knock!"],["y","Who's there?"],["k","Otto."],["y","Otto who?"],["p","Otto know the answer… but I forgot! 🤷"]],
+  [["k","Knock, knock!"],["y","Who's there?"],["k","Noah."],["y","Noah who?"],["p","Noah good place to grab tacos? 🌮"]],
+  [["k","Knock, knock!"],["y","Who's there?"],["k","Sadie."],["y","Sadie who?"],["p","Sadie magic word and I'll come in! ✨"]],
+  [["k","Knock, knock!"],["y","Who's there?"],["k","Howard."],["y","Howard who?"],["p","Howard I know? I just got here! 🤷"]],
+  [["k","Knock, knock!"],["y","Who's there?"],["k","Kenya."],["y","Kenya who?"],["p","Kenya keep a secret? Lean in… 🤫"]],
+  [["k","Knock, knock!"],["y","Who's there?"],["k","Iva."],["y","Iva who?"],["p","Iva sore hand from all this knocking! ✊"]],
+  [["k","Knock, knock!"],["y","Who's there?"],["k","Annie."],["y","Annie who?"],["p","Annie thing you can do, I can do better! 💪"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Leaf."], ["y", "Leaf who?"], ["p", "Leaf me alone, I'm telling a joke!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Dozen."], ["y", "Dozen who?"], ["p", "Dozen matter, just let me in!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Dishes."], ["y", "Dishes who?"], ["p", "Dishes a great time to tell you a joke!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Water."], ["y", "Water who?"], ["p", "Water you doing today?"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Waddle."], ["y", "Waddle who?"], ["p", "Waddle it take to get you to open the door?"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Radio."], ["y", "Radio who?"], ["p", "Radio not, here I come!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Thermos."], ["y", "Thermos who?"], ["p", "Thermos be a better punchline than this!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Ice cream."], ["y", "Ice cream who?"], ["p", "ICE CREAM SO YOU CAN HEAR ME!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Weirdo."], ["y", "Weirdo who?"], ["p", "Weirdo you think you're going?"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Canoe."], ["y", "Canoe who?"], ["p", "Canoe come out now?"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Tank."], ["y", "Tank who?"], ["p", "You're welcome."]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Howl."], ["y", "Howl who?"], ["p", "Howl you know unless you open the door?"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Hatch."], ["y", "Hatch who?"], ["p", "Bless you!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Spell."], ["y", "Spell who?"], ["p", "Okay, W-H-O!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Avenue."], ["y", "Avenue who?"], ["p", "Avenue knocked on this door before?"]],
+  [["k", "Will you remember me tomorrow?"], ["y", "Yes."], ["k", "Will you remember me in an hour?"], ["y", "Yes."], ["k", "Will you remember me in a minute?"], ["y", "Yes."], ["k", "Knock, knock!"], ["y", "Who's there?"], ["p", "Aw... you forgot me already?!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Batter."], ["y", "Batter who?"], ["p", "Batter hurry up and open the door!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Interrupting pirate."], ["y", "Interrupting pir—"], ["p", "ARRRRR!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Owl."], ["y", "Owl who?"], ["p", "Owl be here all night if you don't let me in!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Bison."], ["y", "Bison who?"], ["p", "Bison Girl Scout cookies!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Howard."], ["y", "Howard who?"], ["p", "Howard you like to sit outside in the cold while someone keeps asking, \"Who's there?\""]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "A little old lady."], ["y", "A little old lady who?"], ["p", "Hey, I didn't know you could yodel!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Nobel."], ["y", "Nobel who?"], ["p", "Nobel … that's why I knocked!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Needle."], ["y", "Needle who?"], ["p", "Needle little help opening the door!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Dozen."], ["y", "Dozen who?"], ["p", "Dozen anyone want to let me in?"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Ears."], ["y", "Ears who?"], ["p", "'Ears another knock knock joke for ya!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Icy."], ["y", "Icy who?"], ["p", "Icy you in there!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Adorable."], ["y", "Adorable who?"], ["p", "A-door-a-bell don't work, that's why I knocked!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Kenya."], ["y", "Kenya who?"], ["p", "Kenya open the door?"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Boo."], ["y", "Boo who?"], ["p", "Don't cry, it's just a joke!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Venice."], ["y", "Venice who?"], ["p", "Venice your dad coming home?"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Water."], ["y", "Water who?"], ["p", "Water you asking so many questions for, just open up!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "You."], ["y", "You who?"], ["p", "Yoo-hoo! Anybody home?"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Bella."], ["y", "Bella who?"], ["p", "Bella isn't working, that's why I knocked!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Marcus."], ["y", "Marcus who?"], ["p", "Marcus my words, you're going to love this joke!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Phillip."], ["y", "Phillip who?"], ["p", "Phillip my cup with milk, please!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Watson."], ["y", "Watson who?"], ["p", "Watson on TV in there?"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Shirley."], ["y", "Shirley who?"], ["p", "Shirley you must know who I am by now!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Sue."], ["y", "Sue who?"], ["p", "Sue-prize! Happy birthday!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Arthur."], ["y", "Arthur who?"], ["p", "Arthur any cookies left?"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Noah."], ["y", "Noah who?"], ["p", "Noah place I can spend the night?"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Adam."], ["y", "Adam who?"], ["p", "Adam my way, I'm coming in!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Lena."], ["y", "Lena who?"], ["p", "Lena little closer and I'll tell you!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Mikey."], ["y", "Mikey who?"], ["p", "Mikey doesn't work, can you let me in?"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Anita."], ["y", "Anita who?"], ["p", "Anita use the bathroom, please open the door!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Alex."], ["y", "Alex who?"], ["p", "Alex-plain later, just open up!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Colleen."], ["y", "Colleen who?"], ["p", "Colleen up your room, it's a mess!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Ben."], ["y", "Ben who?"], ["p", "Ben knocking for 10 minutes!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Annie."], ["y", "Annie who?"], ["p", "Annie body home?"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Iris."], ["y", "Iris who?"], ["p", "Iris you would hurry up and open the door!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Justin."], ["y", "Justin who?"], ["p", "Justin case you forgot, I'm definitely your funniest friend!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Theo."], ["y", "Theo who?"], ["p", "Theo-nly one who can open this door is you!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Ron."], ["y", "Ron who?"], ["p", "Ron a little faster, there's a dinosaur chasing me!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Izma"], ["y", "Izma who?"], ["p", "Izma lunch ready yet?"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Candice."], ["y", "Candice who?"], ["p", "Candice joke get any worse?"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Abby."], ["y", "Abby who?"], ["p", "Abby birthday to you!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Wendy."], ["y", "Wendy who?"], ["p", "Wendy bell gonna start working again?"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Theodore."], ["y", "Theodore who?"], ["p", "Theodore wasn't opened so I knocked."]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Alec."], ["y", "Alec who?"], ["p", "Alectricity. BUZZ!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Isabel."], ["y", "Isabel who?"], ["p", "Isabel not working?"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Dewey."], ["y", "Dewey who?"], ["p", "Dewey have to keep knocking, or are you going to open up?"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Yvette."], ["y", "Yvette who?"], ["p", "Yvette is a doctor for animals."]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Luke."], ["y", "Luke who?"], ["p", "Luke through the peep hole and find out."]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Nana."], ["y", "Nana who?"], ["p", "Nana your business!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Cheese."], ["y", "Cheese who?"], ["p", "Cheese a really nice person, you should let her in!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Feta."], ["y", "Feta who?"], ["p", "Feta-lly unprepared for how bad this joke is!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Lettuce."], ["y", "Lettuce who?"], ["p", "Lettuce tell you more jokes!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Donut."], ["y", "Donut who?"], ["p", "Donut ask, it's a secret!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Pudding."], ["y", "Pudding who?"], ["p", "Pudding your shoes on is important if you want to come outside!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Beets."], ["y", "Beets who?"], ["p", "Beets me!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Jalapeño."], ["y", "Jalapeño who?"], ["p", "Am I getting jalapeño business?"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Orange."], ["y", "Orange who?"], ["p", "Orange you going to let me in?"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Orange juice."], ["y", "Orange juice who?"], ["p", "Orange juice gonna talk to me?"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Butter."], ["y", "Butter who?"], ["p", "Butter let me in or I'll freeze!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Cash."], ["y", "Cash who?"], ["p", "No thanks, but I'd love some peanuts."]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Lettuce."], ["y", "Lettuce who?"], ["p", "Lettuce in, it's cold out here!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Pecan."], ["y", "Pecan who?"], ["p", "Pecan somebody your own size!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Stew."], ["y", "Stew who?"], ["p", "Stew cold out here, let me in!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Bacon."], ["y", "Bacon who?"], ["p", "Bacon a cake for your birthday!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Curry."], ["y", "Curry who?"], ["p", "Curry me home will you!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Artichoke."], ["y", "Artichoke who?"], ["p", "Artichoke if you don't let me in right now!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Sherbet."], ["y", "Sherbet who?"], ["p", "Sherbet you didn't know I was coming!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Bacon."], ["y", "Bacon who?"], ["p", "I'm bacon cookies and I need a cup of sugar!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Turnip."], ["y", "Turnip who?"], ["p", "Turnip the volume, this is my favorite song!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Peas."], ["y", "Pease who?"], ["p", "Peas to meet you!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Figs."], ["y", "Figs who?"], ["p", "Figs the doorbell, I've been knocking forever!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Olive."], ["y", "Olive who?"], ["p", "Olive you sooooo much!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Honeydew."], ["y", "Honeydew who?"], ["p", "Honeydew you wanna dance?"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Pudding!"], ["y", "Pudding who?"], ["p", "Pudding your shoes on before you come out is a good idea."]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Lemon meringue."], ["y", "Lemon meringue who?"], ["p", "Lemon meringue the bell, but nobody answered!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Soup."], ["y", "Soup who?"], ["p", "Superman!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Bean."], ["y", "Bean who?"], ["p", "Bean a while since I've seen you!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Onion."], ["y", "Onion who?"], ["p", "Onion mark, get set, go!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Cereal."], ["y", "Cereal who?"], ["p", "Cereal pleasure to be invited over!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Banana."], ["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Banana."], ["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Banana."], ["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Orange."], ["y", "Orange who?"], ["p", "Orange you glad I didn't say 'Banana?'"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Gorilla."], ["y", "Gorilla who?"], ["p", "Gorilla cheese sandwich and we can have a picnic!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Interrupting cat."], ["y", "Interrupting ca—"], ["p", "MEOW!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Duck."], ["y", "Duck who?"], ["p", "Duck down, I'm throwing something at you!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Candy."], ["y", "Candy who?"], ["p", "Candy cow jump over the moon?"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Doggone."], ["y", "Doggone who?"], ["p", "More like doggone where, and we'd better find him!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Alpaca."], ["y", "Alpaca who?"], ["p", "Alpaca the trunk, you pack the suitcase."]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Wren."], ["y", "Wren who?"], ["p", "Wren will these terrible jokes ever end?!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Cows go."], ["y", "Cows go who?"], ["p", "No, silly! Cows go, \"Moo!\""]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Owls go."], ["y", "Owls go who?"], ["p", "That's right!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "An interrupting cow"], ["p", "An interrupt—MOO!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Moose."], ["y", "Moose who?"], ["p", "Moose you be so nosy?"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Chicken."], ["y", "Chicken who?"], ["p", "Chicken my pocket but I can't find my keys!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Geese."], ["y", "Geese who?"], ["p", "Geese what I got in the mail today?"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Honey bee."], ["y", "Honey bee who?"], ["p", "Honey bee a dear and get the door for me?"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Toucan."], ["y", "Toucan who?"], ["p", "Toucan play at this game!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Rhino."], ["y", "Rhino who?"], ["p", "Rhino every knock knock joke there is, so there's no use in telling any more."]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Bat."], ["y", "Bat who?"], ["p", "Bat you weren't expecting me today!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Frog."], ["y", "Frog who?"], ["p", "Frog-get about your plans, we're hanging out!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Turtle."], ["y", "Turtle who?"], ["p", "Turtle-y awesome that we can hang out today!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Amos."], ["y", "Amos who?"], ["p", "Amos Quito just bit me and now I have an itch!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Andy."], ["y", "Andy who?"], ["p", "Andy just bit me again!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Goat."], ["y", "Goat who?"], ["p", "Goat to the door and find out!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Who."], ["y", "Who who?"], ["p", "What are you, an owl?"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Roach."], ["y", "Roach who?"], ["p", "Roach you a letter, and I'm putting it in your mailbox!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Kanga."], ["y", "Kanga who?"], ["p", "Actually, it's kangaroo!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Bear."], ["y", "Bear who?"], ["k", "Bear."], ["y", "Bear who?"], ["p", "Bear with me, it's so cold out here I can hardly talk!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Iguana."], ["y", "Iguana who?"], ["p", "Iguana hold your hand!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Lion."], ["y", "Lion who?"], ["p", "Just lion here on your doorstep, waiting for you to let me in!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Some bunny."], ["y", "Some bunny who?"], ["p", "Some BUNNY once told me the world is gonna roll me."]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Giraffe."], ["y", "Giraffe who?"], ["p", "Giraffe anything to eat? I'm starving."]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "A herd."], ["y", "A herd who?"], ["p", "A herd you were home, so I came over!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Broken pencil."], ["y", "Broken pencil who?"], ["p", "Never mind, it's pointless!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Spell."], ["y", "Spell who?"], ["p", "W-H-O, did I get it right?"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Dozen."], ["y", "Dozen who?"], ["p", "Dozen this joke ever end?"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Annie Tap."], ["y", "Annie Tap who?"], ["p", "Better come in, then! The bathroom's down the hall."]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Leash."], ["y", "Leash who?"], ["p", "Leash you could do is answer the doorbell!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Weekend."], ["y", "Weekend who?"], ["p", "Weekend do anything we want!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Witches."], ["y", "Witches who?"], ["p", "Witches the best way out of this neighborhood?"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Honey."], ["y", "Honey who?"], ["p", "Honey, I'm home!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Shore."], ["y", "Shore who?"], ["p", "Shore hope you like bad jokes!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Yukon."], ["y", "Yukon who?"], ["p", "Yukon say that again!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Ya."], ["y", "Ya who?"], ["p", "Yippee!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Stopwatch."], ["y", "Stopwatch who?"], ["p", "Stopwatch your doing and open the door!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "CD."], ["y", "CD who?"], ["p", "CD person knocking on the door?"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Two 4s."], ["y", "Two 4s who?"], ["p", "No need to make lunch we already 8!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Scold."], ["y", "Scold who?"], ["p", "Scold outside, let me in!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Europe."], ["y", "Europe who?"], ["p", "No, you're a poo!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Radio."], ["y", "Radio who?"], ["p", "Radio or not, I'm coming over to your house!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Nobel."], ["y", "Nobel who?"], ["p", "Nobel, that's why I'm knocking!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Ivy."], ["y", "Ivy who?"], ["p", "Ivy been waiting outside forever!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Zoom."], ["y", "Zoom who?"], ["p", "Zoom did you think it was?"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Bless."], ["y", "Bless who?"], ["p", "But I didn't sneeze!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "To."], ["y", "To who?"], ["p", "No, it's to whom."]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Cook."], ["y", "Cook who?"], ["p", "Yeah, you do sound cuckoo!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Adore."], ["y", "Adore who?"], ["p", "Adore is between us, so open up!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Cargo."], ["y", "Cargo who?"], ["p", "Car go, \"Toot toot, vroom, vroom!\""]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Says."], ["y", "Says who?"], ["p", "Says me!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Saturn!"], ["y", "Saturn who?"], ["p", "I Saturn my phone or I would've called first!"]],
+  [["k", "Knock, knock!"], ["y", "Who's there?"], ["k", "Snow."], ["y", "Snow who?"], ["p", "Snow use — these jokes will never be funny."]],
+];
+
+(function(){
+  var linesEl = document.getElementById('jokeLines');
+  var btnEl   = document.getElementById('jokeBtn');
+  var hintEl  = document.getElementById('jokeHint');
+  var cardEl  = document.getElementById('jokeCard');
+  var giggle  = document.querySelector('#tim .gigglewrap');
+
+  var last = -1, joke = null, shown = 0;
+
+  function labelFor(t){ return t === 'y' ? 'You' : 'Tim'; }
+
+  function render(){
+    linesEl.innerHTML = '';
+    for (var n = 0; n < shown; n++){
+      var t = joke[n][0], txt = joke[n][1];
+      var d = document.createElement('div');
+      d.className = 'ln ln-' + t;
+      var who = document.createElement('span');
+      who.className = 'who';
+      who.textContent = labelFor(t);
+      d.appendChild(who);
+      d.appendChild(document.createTextNode(txt));
+      linesEl.appendChild(d);
+    }
+    linesEl.scrollTop = linesEl.scrollHeight;
+
+    var atEnd = shown >= joke.length;
+    if (atEnd){
+      btnEl.textContent = 'Tell me another! 🔁';
+      btnEl.classList.add('again');
+      hintEl.textContent = 'haha! good one 😆';
+      playGiggle();
+    } else {
+      btnEl.classList.remove('again');
+      btnEl.textContent = (shown === 1) ? "Who's there? 👉" : 'Keep going… 👉';
+      hintEl.textContent = 'tap the button to keep going…';
+    }
+  }
+
+  function playGiggle(){
+    if (!giggle) return;
+    giggle.classList.remove('giggle');
+    void giggle.offsetWidth;     /* restart the animation */
+    giggle.classList.add('giggle');
+  }
+
+  function newJoke(){
+    var i;
+    do { i = Math.floor(Math.random() * JOKES.length); } while (i === last && JOKES.length > 1);
+    last = i; joke = JOKES[i]; shown = 1;
+    if (giggle) giggle.classList.remove('giggle');
+    render();
+  }
+
+  function advance(){ if (shown < joke.length){ shown++; render(); } }
+
+  btnEl.addEventListener('click', function(e){
+    e.stopPropagation();
+    if (shown >= joke.length) newJoke(); else advance();
+  });
+
+  /* tapping the card (not the button) advances mid-joke — big friendly target */
+  cardEl.addEventListener('click', function(){ if (shown < joke.length) advance(); });
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight'){
+      e.preventDefault();
+      if (shown >= joke.length) newJoke(); else advance();
+    }
+  });
+
+  /* fullscreen toggle */
+  var fsBtn = document.getElementById('fsBtn');
+  fsBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    if (!document.fullscreenElement){
+      (document.documentElement.requestFullscreen || function(){}).call(document.documentElement);
+    } else {
+      (document.exitFullscreen || function(){}).call(document);
+    }
+  });
+
+  newJoke();
+})();
+</script>
+
+<script>
+/* ===== date + live weather (locked to ZIP 23222, Richmond VA) ===== */
+(function(){
+  /* ---- date ---- */
+  var wkEl = document.getElementById('dashWeekday');
+  var dtEl = document.getElementById('dashDate');
+  function renderDate(){
+    var now = new Date();
+    wkEl.textContent = now.toLocaleDateString('en-US', {weekday:'long'});
+    dtEl.textContent = now.toLocaleDateString('en-US', {month:'long', day:'numeric', year:'numeric'});
+  }
+  renderDate();
+  setInterval(renderDate, 30000); /* keep correct across midnight */
+
+  /* ---- weather ---- */
+  var LAT = 37.5772, LON = -77.4255;  /* ZIP 23222 */
+  var iconEl  = document.getElementById('dashIcon');
+  var tempEl  = document.getElementById('dashTemp');
+  var condEl  = document.getElementById('dashCond');
+  var hiEl    = document.getElementById('dashHi');
+  var loEl    = document.getElementById('dashLo');
+  var feelsEl = document.getElementById('dashFeels');
+  var haveData = false;
+
+  function wxInfo(code, isDay){
+    var c = '#eef2f7', s = '#cdd8e6';
+    var cloud = '<g><ellipse cx="22" cy="33" rx="15" ry="11" fill="'+c+'" stroke="'+s+'" stroke-width="2"/>'
+      + '<circle cx="20" cy="25" r="11" fill="'+c+'" stroke="'+s+'" stroke-width="2"/>'
+      + '<circle cx="33" cy="28" r="9" fill="'+c+'" stroke="'+s+'" stroke-width="2"/>'
+      + '<rect x="9" y="30" width="32" height="9" rx="4.5" fill="'+c+'"/></g>';
+    var sun = '<g><g stroke="#f1a93a" stroke-width="3" stroke-linecap="round">'
+      + '<line x1="26" y1="3" x2="26" y2="10"/><line x1="26" y1="42" x2="26" y2="49"/>'
+      + '<line x1="3" y1="26" x2="10" y2="26"/><line x1="42" y1="26" x2="49" y2="26"/>'
+      + '<line x1="9" y1="9" x2="14" y2="14"/><line x1="38" y1="38" x2="43" y2="43"/>'
+      + '<line x1="9" y1="43" x2="14" y2="38"/><line x1="38" y1="14" x2="43" y2="9"/></g>'
+      + '<circle cx="26" cy="26" r="11" fill="#f6b94e" stroke="#f1a93a" stroke-width="2"/></g>';
+    var moon = '<path d="M36 31 A14 14 0 1 1 21 12 A11 11 0 0 0 36 31 Z" fill="#f4d796" stroke="#e6c878" stroke-width="2"/>';
+    var smallSun = '<g transform="translate(-3,-4)"><g stroke="#f1a93a" stroke-width="2.4" stroke-linecap="round">'
+      + '<line x1="18" y1="3" x2="18" y2="8"/><line x1="3" y1="18" x2="8" y2="18"/>'
+      + '<line x1="7" y1="7" x2="10.5" y2="10.5"/><line x1="29" y1="7" x2="25.5" y2="10.5"/><line x1="33" y1="18" x2="28" y2="18"/></g>'
+      + '<circle cx="18" cy="18" r="8" fill="#f6b94e" stroke="#f1a93a" stroke-width="2"/></g>';
+    var smallMoon = '<path d="M27 22 A9 9 0 1 1 17 9 A7 7 0 0 0 27 22 Z" fill="#f4d796" stroke="#e6c878" stroke-width="1.8"/>';
+    var drops = '<g fill="#7fb6d6"><path d="M16 41 q-3 5 0 7 q3 -2 0 -7Z"/><path d="M25 43 q-3 5 0 7 q3 -2 0 -7Z"/><path d="M34 41 q-3 5 0 7 q3 -2 0 -7Z"/></g>';
+    var flakes = '<g fill="#bfe0f0"><circle cx="16" cy="44" r="2.6"/><circle cx="25" cy="47" r="2.6"/><circle cx="34" cy="44" r="2.6"/></g>';
+    var bolt = '<polygon points="26,40 19,50 25,50 22,58 33,46 27,46 31,40" fill="#f6c344" stroke="#e0a92e" stroke-width="1"/>';
+    var foglines = '<g stroke="#cdd8e6" stroke-width="3" stroke-linecap="round"><line x1="12" y1="42" x2="40" y2="42"/><line x1="15" y1="48" x2="37" y2="48"/></g>';
+
+    if (code === 0) return {label:'Clear', svg: isDay ? sun : moon};
+    if (code === 1) return {label:'Mostly clear', svg:(isDay?smallSun:smallMoon)+cloud};
+    if (code === 2) return {label:'Partly cloudy', svg:(isDay?smallSun:smallMoon)+cloud};
+    if (code === 3) return {label:'Cloudy', svg:cloud};
+    if (code === 45 || code === 48) return {label:'Foggy', svg:cloud+foglines};
+    if (code >= 51 && code <= 57) return {label:'Drizzle', svg:cloud+drops};
+    if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return {label:'Rain', svg:cloud+drops};
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) return {label:'Snow', svg:cloud+flakes};
+    if (code >= 95) return {label:'Thunderstorm', svg:cloud+bolt};
+    return {label:'—', svg:cloud};
+  }
+
+  function setIcon(svgInner){
+    iconEl.innerHTML = '<svg viewBox="0 0 52 60" xmlns="http://www.w3.org/2000/svg">' + svgInner + '</svg>';
+  }
+
+  function loadWeather(){
+    var url = 'https://api.open-meteo.com/v1/forecast'
+      + '?latitude=' + LAT + '&longitude=' + LON
+      + '&current=temperature_2m,apparent_temperature,weather_code,is_day'
+      + '&daily=temperature_2m_max,temperature_2m_min'
+      + '&temperature_unit=fahrenheit&timezone=America/New_York';
+
+    fetch(url).then(function(r){
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    }).then(function(d){
+      var cur = d.current, day = d.daily;
+      var info = wxInfo(cur.weather_code, cur.is_day === 1);
+      setIcon(info.svg);
+      tempEl.textContent  = Math.round(cur.temperature_2m) + '°';
+      condEl.textContent  = info.label;
+      feelsEl.textContent = 'feels ' + Math.round(cur.apparent_temperature) + '°';
+      hiEl.textContent    = Math.round(day.temperature_2m_max[0]) + '°';
+      loEl.textContent    = Math.round(day.temperature_2m_min[0]) + '°';
+      haveData = true;
+    }).catch(function(err){
+      if (!haveData){ condEl.textContent = 'Weather offline'; }
+      /* if we already have data, quietly keep showing the last reading */
+    });
+  }
+
+  loadWeather();
+  setInterval(loadWeather, 15 * 60 * 1000); /* refresh every 15 min */
+})();
+</script>
+</body>
+</html>
